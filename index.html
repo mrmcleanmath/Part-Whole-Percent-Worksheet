@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Percent • Fraction — Part / Whole / Rate (Worksheet)</title>
+<style>
+  :root{
+    --bg:#0b1020; --card:#111832; --ink:#e9edff; --muted:#a9b0d0;
+    --accent:#6aa9ff; --ok:#4ddf7d; --bad:#ff6a6a; --border:#1b254d;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+  header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0}
+  .brand{opacity:.8;font-size:12px}
+  main{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr;gap:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+  .pad{padding:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .seg{display:flex;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .seg button{background:transparent;color:var(--ink);border:0;padding:8px 12px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#06122a}
+  .btn{background:#1a2652;color:var(--ink);border:1px solid var(--border);padding:10px 14px;border-radius:10px;cursor:pointer}
+  .btn.secondary{background:transparent}
+  .btn.warn{background:#ffd166;color:#3a2b00}
+  input[type="checkbox"]{inline-size:18px; block-size:18px}
+  select, .textlike{background:#0c1430;border:1px solid var(--border);color:var(--ink);padding:8px 10px;border-radius:10px}
+  label{display:inline-flex;gap:6px;align-items:center}
+  .pill{padding:4px 8px;border-radius:999px;border:1px solid var(--border);background:#0d1533;font-size:12px}
+  .panel{padding:12px;border:1px dashed var(--border);border-radius:12px;background:#0c1430}
+  .hint{color:var(--muted);font-size:13px;margin-top:4px}
+  .sr-only{position:absolute;left:-9999px}
+
+  /* Table with equal column widths */
+  .table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;table-layout:fixed}
+  .table thead th{background:#0d1533;border-bottom:1px solid var(--border);padding:12px 10px;font-size:19px;text-align:center;width:33.333%}
+  .table td{border-bottom:1px solid #143; border-right:1px solid #143; padding:16px 10px; text-align:center;min-height:46px;width:33.333%;word-wrap:break-word}
+  .table tr td:last-child{border-right:0}
+  .blank{cursor:pointer;color:var(--muted)}
+  .revealed{color:var(--ink)}
+  .qmark{font-weight:800;font-size:22px;display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:#0d1533;margin:auto}
+
+  .projector th{font-size:22px}
+  .projector td{font-size:22px}
+  .projector .panel{font-size:18px}
+
+  @media print{
+    body{background:#fff;color:#000}
+    .card,.panel{background:#fff;border-color:#000;box-shadow:none}
+    header{display:none}
+    .table td,.table th{border-color:#000}
+    .blank{color:#000}
+    footer{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Percent • Fraction — Part / Whole / Rate (Worksheet)</h1>
+  <span class="brand">Created by Mr. McLean Math</span>
+</header>
+
+<main>
+  <section class="card pad" aria-labelledby="wsTitle">
+    <h2 id="wsTitle" class="sr-only">Worksheet</h2>
+
+    <div class="row" style="gap:12px;align-items:flex-end">
+      <label>Rows:
+        <select id="wsSize">
+          <option>5</option><option selected>10</option><option>15</option>
+        </select>
+      </label>
+
+      <label>Rate type:
+        <select id="rateType">
+          <option value="percent">Percent only</option>
+          <option value="fraction">Fraction only</option>
+          <option value="mixed" selected>Mixed (percent & fraction)</option>
+        </select>
+      </label>
+
+      <label>Whole range:
+        <select id="wholeRange">
+          <option value="10-100" selected>10–100</option>
+          <option value="100-1000">100–1000</option>
+        </select>
+      </label>
+
+      <label>Mode:
+        <select id="calcMode" title="Affects rounding rules on reveals">
+          <option value="nocalc" selected>No calculator allowed</option>
+          <option value="calc">Calculator allowed (round to whole answers/percents)</option>
+        </select>
+      </label>
+
+      <label><input id="wholeOnly" type="checkbox" checked /> Answers as whole numbers only (ignored in calculator mode)</label>
+
+      <label>Blank column:
+        <select id="blankMode">
+          <option value="random" selected>Random</option>
+          <option value="rate">Blank Rate</option>
+          <option value="whole">Blank Whole</option>
+          <option value="part">Blank Part</option>
+        </select>
+      </label>
+
+      <div class="seg" role="tablist" aria-label="Options">
+        <button id="projToggle" aria-pressed="false" title="Toggle larger fonts for projector">Projector font</button>
+      </div>
+
+      <span class="pill">Click “?” to reveal • Print friendly</span>
+    </div>
+
+    <div id="instructions" class="panel" style="margin-top:8px">
+      <strong>Worksheet instructions:</strong>
+      Each row shows **Rate**, **Whole**, and **Part**—exactly one is hidden. Use:
+      <div class="hint">
+        • Part = Rate × Whole &nbsp;•&nbsp; Whole = Part ÷ Rate &nbsp;•&nbsp; Rate = Part ÷ Whole  
+        (Rate is shown as a percent or a simplified fraction.)
+      </div>
+      <div id="modeNote" class="hint" style="margin-top:6px"></div>
+    </div>
+
+    <div class="row" style="margin-top:8px">
+      <button id="wsGen" class="btn">Generate</button>
+      <button id="wsRevealAll" class="btn warn">Reveal all</button>
+      <button id="wsHideAll" class="btn secondary">Hide all</button>
+      <button id="wsPrint" class="btn secondary">Print</button>
+    </div>
+
+    <table class="table" id="wsTable" aria-live="polite" style="margin-top:12px">
+      <thead>
+        <tr><th>Rate ( % or Fraction )</th><th>Whole</th><th>Part</th></tr>
+      </thead>
+      <tbody id="wsBody"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer style="padding:16px 20px;border-top:1px solid var(--border);text-align:center;color:var(--muted)">
+  Created by Mr. McLean Math
+</footer>
+
+<script>
+/* ===== Utilities ===== */
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const simp=(n,d)=>{ const g=gcd(n,d); return [n/g,d/g]; };
+const fracStr=(n,d)=>`${n}/${d}`;
+function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function fmt(n){ return String(n); } // plain, safe text
+
+/* ===== Friendly sets ===== */
+const PERCENTS_FRIENDLY = [5,10,12,15,20,25,30,33,40,50,60,66,70,75,80,90]; // integers
+const FRAC_DENOMS = [2,4,5,8,10,20]; // simplifies nicely
+
+function randomWhole(rangeStr){
+  const [lo,hi] = rangeStr.split('-').map(Number);
+  return randInt(lo,hi);
+}
+
+/* ===== Builders (respect calculator mode) ===== */
+function buildPercentTriplet(rangeStr, wantWholeAnswers, blankMode, calcMode){
+  let p = pick(PERCENTS_FRIENDLY);
+  let whole = randomWhole(rangeStr);
+
+  if (calcMode==='nocalc' && wantWholeAnswers){
+    // Ensure part is integer for mental-math mode
+    let attempts = 0;
+    while ((p*whole)%100 !== 0 && attempts<200){
+      whole = randomWhole(rangeStr);
+      attempts++;
+      if (attempts%25===0) p = pick(PERCENTS_FRIENDLY);
+    }
+  }
+  const partExact = whole * p / 100;
+  const part = (calcMode==='nocalc') ? Math.round(partExact) : partExact;
+
+  // For blank rate rows in nocalc mode, aim for an exact friendly percent
+  if (blankMode==='rate' && calcMode==='nocalc' && wantWholeAnswers){
+    let attempts = 0;
+    while (attempts<200){
+      const pp = pick(PERCENTS_FRIENDLY);
+      const w = randomWhole(rangeStr);
+      if ((pp*w)%100===0){
+        const pr = w*pp/100;
+        const rp = 100*pr/w;
+        if (Number.isInteger(rp) && PERCENTS_FRIENDLY.includes(rp)){
+          return { kind:'percent', rate:pp, whole:w, part:pr };
+        }
+      }
+      attempts++;
+    }
+  }
+  return { kind:'percent', rate:p, whole, part };
+}
+
+function buildFractionTriplet(rangeStr, wantWholeAnswers, blankMode, calcMode){
+  const den = pick(FRAC_DENOMS);
+  let num = randInt(1,den-1);
+  let whole = randomWhole(rangeStr);
+
+  if (calcMode==='nocalc' && wantWholeAnswers){
+    // Ensure integer part for mental-math mode
+    let attempts=0;
+    while (whole % den !== 0 && attempts<200){
+      whole = randomWhole(rangeStr);
+      attempts++;
+    }
+  }
+
+  const partExact = whole * num / den;
+  const part = (calcMode==='nocalc') ? Math.round(partExact) : partExact;
+
+  // For blank rate rows in nocalc, try to ensure simplified denominator is friendly
+  if (blankMode==='rate' && calcMode==='nocalc' && wantWholeAnswers && whole>0){
+    let attempts = 0;
+    while (attempts<200){
+      const d = pick(FRAC_DENOMS);
+      const n = randInt(1,d-1);
+      let w = randomWhole(rangeStr);
+      if (w % d === 0){
+        const prt = w*n/d;
+        const gg = gcd(prt,w);
+        const dtest = w/gg;
+        if (FRAC_DENOMS.includes(dtest)){
+          return { kind:'fraction', rate:[n,d], whole:w, part:prt };
+        }
+      }
+      attempts++;
+    }
+  }
+
+  return { kind:'fraction', rate:[num,den], whole, part };
+}
+
+function buildRow(rateType, rangeStr, wantWholeAnswers, blankMode, calcMode){
+  let mode = rateType==='mixed' ? pick(['percent','fraction']) : rateType;
+  let t = (mode==='percent')
+    ? buildPercentTriplet(rangeStr, wantWholeAnswers, blankMode, calcMode)
+    : buildFractionTriplet(rangeStr, wantWholeAnswers, blankMode, calcMode);
+
+  // Avoid degenerate / oddities
+  if (t.whole<=0 || t.part<=0 || !isFinite(t.part)) {
+    t = (mode==='percent')
+      ? buildPercentTriplet(rangeStr, wantWholeAnswers, blankMode, calcMode)
+      : buildFractionTriplet(rangeStr, wantWholeAnswers, blankMode, calcMode);
+  }
+  t.kind = mode; // ensure we remember the representation to display
+  return t;
+}
+
+/* ===== Rendering ===== */
+function makeBlank(textWhenRevealed, extraNote){
+  const span = document.createElement('div');
+  span.className='blank qmark';
+  span.setAttribute('role','button'); span.tabIndex=0; span.title='Click to reveal';
+  span.textContent='?';
+  const reveal = ()=>{ span.className='revealed'; span.innerHTML = textWhenRevealed + (extraNote? `<div class="hint">${extraNote}</div>` : ''); };
+  span.addEventListener('click',reveal);
+  span.addEventListener('keypress',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); reveal(); }});
+  return span;
+}
+
+function rateToString(t){
+  if (t.kind==='percent') return fmt(Math.round(t.rate)) + '%'; // show integer percent
+  const [n0,d0] = t.rate;
+  const [n,d] = simp(n0,d0);
+  return fracStr(n,d);
+}
+
+function roundedWhole(n){ return Math.round(n); }
+function roundedPercent(n){ return Math.round(n); }
+
+function buildWorksheet(){
+  const body = document.getElementById('wsBody');
+  body.innerHTML = '';
+
+  const n = parseInt(document.getElementById('wsSize').value,10);
+  const rateType = document.getElementById('rateType').value;      // percent | fraction | mixed
+  const rangeStr = document.getElementById('wholeRange').value;    // "10-100" | "100-1000"
+  const calcMode = document.getElementById('calcMode').value;      // nocalc | calc
+  const wantWholeAnswers = (calcMode==='nocalc') && document.getElementById('wholeOnly').checked;
+  const blankMode = document.getElementById('blankMode').value;    // random | rate | whole | part
+
+  // Update instruction note
+  const modeNote = document.getElementById('modeNote');
+  if (calcMode==='nocalc'){
+    modeNote.textContent = 'No calculator allowed: all problems are chosen to work out cleanly without long decimals.';
+  } else {
+    modeNote.textContent = 'Calculator allowed: answers may not be exact. Round Part/Whole to the nearest whole number and Rate to the nearest whole percent when needed.';
+  }
+
+  const blanks = ['rate','whole','part'];
+
+  for (let i=0;i<n;i++){
+    const t = buildRow(rateType, rangeStr, wantWholeAnswers, blankMode, calcMode);
+    const tr = document.createElement('tr');
+
+    // Decide which column is blank
+    const blank = (blankMode==='random') ? pick(blanks) : blankMode;
+
+    // RATE cell
+    const tdR = document.createElement('td');
+    if (blank==='rate'){
+      if (t.kind==='percent'){
+        const exact = 100 * t.part / t.whole;
+        if (calcMode==='calc'){
+          const rounded = roundedPercent(exact);
+          tdR.appendChild(makeBlank(fmt(rounded) + '%', 'Method: rate = (part ÷ whole) × 100% (rounded to whole %)'));
+        } else {
+          tdR.appendChild(makeBlank(fmt(exact) + '%', 'Method: rate = (part ÷ whole) × 100%'));
+        }
+      } else {
+        const g = gcd(Math.round(t.part), Math.round(t.whole));
+        const n2 = Math.round(t.part)/g, d2 = Math.round(t.whole)/g;
+        tdR.appendChild(makeBlank(fracStr(n2,d2), 'Method: rate = part ÷ whole (simplified)'));
+      }
+    } else {
+      tdR.textContent = rateToString(t);
+    }
+
+    // WHOLE cell
+    const tdW = document.createElement('td');
+    if (blank==='whole'){
+      let note, value;
+      if (t.kind==='percent'){
+        const exact = t.part / (t.rate/100);
+        if (calcMode==='calc'){ value = roundedWhole(exact); note = 'Method: whole = part ÷ (rate ÷ 100) (rounded to whole)'; }
+        else { value = Math.round(exact); note = 'Method: whole = part ÷ (rate ÷ 100)'; }
+      } else {
+        const exact = t.part / (t.rate[0]/t.rate[1]);
+        if (calcMode==='calc'){ value = roundedWhole(exact); note = 'Method: whole = part ÷ rate (rounded to whole)'; }
+        else { value = Math.round(exact); note = 'Method: whole = part ÷ rate'; }
+      }
+      tdW.appendChild(makeBlank(fmt(value), note));
+    } else {
+      tdW.textContent = fmt(Math.round(t.whole));
+    }
+
+    // PART cell
+    const tdP = document.createElement('td');
+    if (blank==='part'){
+      let exact, note;
+      if (t.kind==='percent'){ exact = (t.rate/100) * t.whole; note = (calcMode==='calc') ? 'Method: part = (rate ÷ 100) × whole (rounded to whole)' : 'Method: part = (rate ÷ 100) × whole'; }
+      else { exact = (t.rate[0]/t.rate[1]) * t.whole; note = (calcMode==='calc') ? 'Method: part = rate × whole (rounded to whole)' : 'Method: part = rate × whole'; }
+      const value = (calcMode==='calc') ? roundedWhole(exact) : Math.round(exact);
+      tdP.appendChild(makeBlank(fmt(value), note));
+    } else {
+      tdP.textContent = fmt(Math.round(t.part));
+    }
+
+    tr.appendChild(tdR); tr.appendChild(tdW); tr.appendChild(tdP);
+    body.appendChild(tr);
+  }
+}
+
+/* ===== Controls ===== */
+function wsRevealAll(){ document.querySelectorAll('#wsBody .blank').forEach(b=>b.click()); }
+function wsHideAll(){ document.querySelectorAll('#wsBody .revealed').forEach(r=>{ r.className='blank qmark'; r.textContent='?'; r.title='Click to reveal'; }); }
+function wsPrint(){ window.print(); }
+
+document.getElementById('wsGen').addEventListener('click', buildWorksheet);
+document.getElementById('wsRevealAll').addEventListener('click', wsRevealAll);
+document.getElementById('wsHideAll').addEventListener('click', wsHideAll);
+document.getElementById('wsPrint').addEventListener('click', wsPrint);
+document.getElementById('projToggle').addEventListener('click', e=>{
+  const pressed = e.target.getAttribute('aria-pressed')==='true';
+  e.target.setAttribute('aria-pressed', String(!pressed));
+  document.documentElement.classList.toggle('projector', !pressed);
+});
+document.getElementById('calcMode').addEventListener('change', buildWorksheet);
+
+/* ===== Init ===== */
+buildWorksheet();
+</script>
+</body>
+</html>
